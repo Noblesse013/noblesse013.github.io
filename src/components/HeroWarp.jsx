@@ -21,10 +21,16 @@ export default function HeroWarp() {
         .trim() || "#4ade80";
 
     let w, h, cx, cy, dpr;
-    const STAR_COUNT = 320;
     const SPEED = 0.0025; // forward velocity (fraction of depth per frame)
     let stars = [];
     let raf;
+
+    // Scale star count to viewport area so phones aren't overloaded and
+    // wide screens don't look sparse. Clamped to a sane range.
+    const starCount = () =>
+      Math.max(90, Math.min(320, Math.round((w * h) / 7000)));
+
+    const isSmall = () => w < 640;
 
     const rand = (min, max) => min + Math.random() * (max - min);
 
@@ -36,9 +42,10 @@ export default function HeroWarp() {
     });
 
     const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
       w = canvas.clientWidth;
       h = canvas.clientHeight;
+      // Cap DPR lower on phones to keep the canvas cheap to render.
+      dpr = Math.min(window.devicePixelRatio || 1, isSmall() ? 1.5 : 2);
       cx = w / 2;
       cy = h / 2;
       canvas.width = w * dpr;
@@ -47,7 +54,7 @@ export default function HeroWarp() {
     };
 
     const init = () => {
-      stars = Array.from({ length: STAR_COUNT }, spawn);
+      stars = Array.from({ length: starCount() }, spawn);
     };
 
     const project = (s) => {
@@ -117,15 +124,29 @@ export default function HeroWarp() {
     };
     raf = requestAnimationFrame(loop);
 
+    // Debounced resize. Ignore height-only changes (mobile URL bar show/hide)
+    // so the starfield doesn't re-spawn and flicker while scrolling.
+    let resizeTimer;
+    let lastW = w;
     const onResize = () => {
-      resize();
-      init();
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        const widthChanged = Math.abs(canvas.clientWidth - lastW) > 1;
+        resize();
+        if (widthChanged) {
+          init();
+          lastW = w;
+        }
+      }, 150);
     };
     window.addEventListener("resize", onResize);
+    window.addEventListener("orientationchange", onResize);
 
     return () => {
       cancelAnimationFrame(raf);
+      clearTimeout(resizeTimer);
       window.removeEventListener("resize", onResize);
+      window.removeEventListener("orientationchange", onResize);
     };
   }, []);
 

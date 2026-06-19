@@ -2,6 +2,15 @@ import { motion } from "framer-motion";
 import { Prompt, Cursor } from "./TermUI";
 import HeroWarp from "./HeroWarp";
 
+// ── ./init.sh boot lines (mirrors the loader's userland boot) ──────────
+const initLines = [
+  { tag: "OK", text: "mounting /dev/brain ............... done" },
+  { tag: "OK", text: "loading identity ................. Mehreen Mallick Fiona" },
+  { tag: "OK", text: "role ............................. software engineer && AI" },
+  { tag: "OK", text: "focus ............................ AI engineering · applied ML" },
+  { tag: "OK", text: "location ......................... Dhaka, BD (UTC+6)" },
+];
+
 export default function Hero() {
   const go = (e, href) => {
     e.preventDefault();
@@ -16,11 +25,41 @@ export default function Hero() {
       <HeroWarp />
 
       <div className="relative z-10 max-w-5xl mx-auto px-6 w-full">
-        {/* whoami */}
+        {/* ./init.sh boot */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.3 }}
+          className="font-mono text-xs sm:text-sm space-y-0.5 mb-6"
+        >
+          <Prompt command="./init.sh --portfolio" />
+          {initLines.map((line, i) => (
+            <motion.div
+              key={i}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.2, delay: 0.15 + i * 0.12 }}
+              className="text-term-dim"
+            >
+              <span className="text-accent text-glow">[ {line.tag} ]</span>{" "}
+              <span className="whitespace-pre-wrap">{line.text}</span>
+            </motion.div>
+          ))}
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.2, delay: 0.15 + initLines.length * 0.12 }}
+            className="text-accent text-glow pt-1"
+          >
+            ready.
+          </motion.p>
+        </motion.div>
+
+        {/* whoami */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.3, delay: 0.15 + (initLines.length + 1) * 0.12 }}
           className="text-xs sm:text-sm mb-6"
         >
           <Prompt command="whoami" />

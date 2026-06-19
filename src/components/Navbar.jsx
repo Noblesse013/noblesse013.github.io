@@ -4,7 +4,8 @@ import { sfx } from "../utils/soundEffects";
 const navLinks = [
   { label: "about", href: "#about" },
   { label: "skills", href: "#skills" },
-  { label: "work", href: "#projects" },
+  { label: "experience", href: "#experience" },
+  { label: "project", href: "#projects" },
   { label: "awards", href: "#achievements" },
   { label: "research", href: "#research" },
   { label: "blog", href: "#blog" },
@@ -15,7 +16,8 @@ const navLinks = [
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [amber, setAmber] = useState(false);
+  const [pink, setPink] = useState(false);
+  const [muted, setMuted] = useState(sfx.muted);
   const [clock, setClock] = useState("");
 
   useEffect(() => {
@@ -26,9 +28,9 @@ export default function Navbar() {
 
   useEffect(() => {
     const root = document.documentElement;
-    root.classList.toggle("phosphor-amber", amber);
-    root.classList.toggle("phosphor-green", !amber);
-  }, [amber]);
+    root.classList.toggle("phosphor-pink", pink);
+    root.classList.toggle("phosphor-green", !pink);
+  }, [pink]);
 
   useEffect(() => {
     const tick = () =>
@@ -78,7 +80,7 @@ export default function Navbar() {
         </a>
 
         {/* Desktop links */}
-        <ul className="hidden md:flex items-center gap-5">
+        <ul className="hidden min-[1140px]:flex items-center gap-4 text-xs">
           {navLinks.map(({ label, href }) => (
             <li key={label}>
               <a
@@ -100,19 +102,34 @@ export default function Navbar() {
           </span>
           <button
             onClick={() => {
-              setAmber((a) => !a);
+              setPink((p) => !p);
               sfx.easteregg(); // Easter egg sound on phosphor toggle
             }}
-            aria-label={amber ? "Switch to green phosphor" : "Switch to amber phosphor"}
+            aria-label={pink ? "Switch to green phosphor" : "Switch to pink phosphor"}
             className="flex items-center gap-1.5 px-2 py-1 border border-term-line rounded hover:border-accent-dim transition-colors text-xs"
           >
             <span className="w-2.5 h-2.5 rounded-full bg-accent shadow-glow" aria-hidden="true" />
-            <span className="text-term-dim">{amber ? "amber" : "green"}</span>
+            <span className="text-term-dim">{pink ? "pink" : "green"}</span>
+          </button>
+
+          {/* Sound toggle */}
+          <button
+            onClick={() => {
+              const nowMuted = sfx.toggleMuted();
+              setMuted(nowMuted);
+              if (!nowMuted) sfx.beep(600); // audible confirmation when enabling
+            }}
+            aria-label={muted ? "Unmute sound effects" : "Mute sound effects"}
+            aria-pressed={muted}
+            className="flex items-center gap-1.5 px-2 py-1 border border-term-line rounded hover:border-accent-dim transition-colors text-xs"
+          >
+            <span className="text-accent" aria-hidden="true">{muted ? "♪̶" : "♪"}</span>
+            <span className="text-term-dim hidden sm:inline">{muted ? "muted" : "sound"}</span>
           </button>
 
           {/* Mobile menu button */}
           <button
-            className="md:hidden px-2 py-1 border border-term-line rounded text-term-dim hover:text-accent hover:border-accent-dim transition-colors"
+            className="min-[1140px]:hidden px-2 py-1 border border-term-line rounded text-term-dim hover:text-accent hover:border-accent-dim transition-colors"
             onClick={() => setMenuOpen((o) => !o)}
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
@@ -124,7 +141,7 @@ export default function Navbar() {
 
       {/* Mobile menu */}
       {menuOpen && (
-        <div className="md:hidden border-t border-term-line bg-term-bg/95 backdrop-blur px-6 py-4">
+        <div className="min-[1140px]:hidden border-t border-term-line bg-term-bg/95 backdrop-blur px-6 py-4">
           <ul className="flex flex-col gap-3 text-sm">
             {navLinks.map(({ label, href }) => (
               <li key={label}>

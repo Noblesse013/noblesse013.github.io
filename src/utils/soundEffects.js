@@ -5,7 +5,25 @@ class SoundEffects {
   constructor() {
     this.audioContext = null;
     this.masterVolume = 0.15; // Subtle volume
+    // Persisted user preference — defaults to ON, remembers OFF across visits.
+    this.muted =
+      typeof localStorage !== "undefined" &&
+      localStorage.getItem("sfx-muted") === "1";
     this.initAudioContext();
+  }
+
+  setMuted(muted) {
+    this.muted = muted;
+    try {
+      localStorage.setItem("sfx-muted", muted ? "1" : "0");
+    } catch {
+      /* storage unavailable — keep in-memory only */
+    }
+  }
+
+  toggleMuted() {
+    this.setMuted(!this.muted);
+    return this.muted;
   }
 
   initAudioContext() {
@@ -43,7 +61,7 @@ class SoundEffects {
 
   // Retro beep sound (navigation click)
   beep(frequency = 800, duration = 80) {
-    if (!this.audioContext) return;
+    if (!this.audioContext || this.muted) return;
     this.resumeAudioContext();
 
     const now = this.audioContext.currentTime;
@@ -65,7 +83,7 @@ class SoundEffects {
 
   // Subtle hover sound (whoosh)
   hover(frequency = 600, duration = 60) {
-    if (!this.audioContext) return;
+    if (!this.audioContext || this.muted) return;
     this.resumeAudioContext();
 
     const now = this.audioContext.currentTime;
@@ -88,7 +106,7 @@ class SoundEffects {
 
   // Success sound (loader finish, section transition)
   success(duration = 150) {
-    if (!this.audioContext) return;
+    if (!this.audioContext || this.muted) return;
     this.resumeAudioContext();
 
     const now = this.audioContext.currentTime;
@@ -117,7 +135,7 @@ class SoundEffects {
 
   // Typewriter/keyboard effect
   keystroke(frequency = 750, duration = 40) {
-    if (!this.audioContext) return;
+    if (!this.audioContext || this.muted) return;
     this.resumeAudioContext();
 
     const now = this.audioContext.currentTime;
@@ -139,7 +157,7 @@ class SoundEffects {
 
   // Easter egg sound (fun, longer beep)
   easteregg() {
-    if (!this.audioContext) return;
+    if (!this.audioContext || this.muted) return;
     this.resumeAudioContext();
 
     const now = this.audioContext.currentTime;

@@ -1,9 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
-import { Prompt, Cursor } from "./TermUI";
 import { sfx } from "../utils/soundEffects";
 
-// ── Phase 1: POST / BIOS check ───────────────────────────────────────
+// ── POST / BIOS check ────────────────────────────────────────────────
 const biosLines = [
   "PHOSPHOR BIOS v2.0.26 — (c) fiona systems",
   "",
@@ -13,31 +12,30 @@ const biosLines = [
   "Loading kernel modules ... react · tailwind · fx  [ OK ]",
 ];
 
-// ── Phase 2: userland boot (./init.sh) ───────────────────────────────
-const initLines = [
-  { tag: "OK", text: "mounting /dev/brain ............... done" },
-  { tag: "OK", text: "loading identity ................. Mehreen Mallick Fiona" },
-  { tag: "OK", text: "role ............................. software engineer && AI" },
-  { tag: "OK", text: "focus ............................ AI engineering · applied ML" },
-  { tag: "OK", text: "location ......................... Dhaka, BD (UTC+6)" },
-];
-
 const FILLED = "█";
 const EMPTY = "░";
 const BAR_LEN = 28;
 
 export default function Loader({ onDone }) {
   const [started, setStarted] = useState(false);
-  const [phase, setPhase] = useState(1);
   const [pct, setPct] = useState(0);
   const [biosVisible, setBiosVisible] = useState(0);
-  const [initVisible, setInitVisible] = useState(0);
-  const [showReady, setShowReady] = useState(false);
   const done = useRef(false);
 
   const reduceMotion =
     typeof window !== "undefined" &&
     window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+  const finish = () => {
+    if (done.current) return;
+    done.current = true;
+    try {
+      localStorage.setItem("has-booted", "1");
+    } catch {
+      /* storage unavailable — boot normally next time */
+    }
+    onDone?.();
+  };
 
   // Phase 0 — wait for a gesture, which both starts the boot AND unlocks
   // audio (browsers keep AudioContext suspended until the user interacts).
@@ -51,23 +49,36 @@ export default function Loader({ onDone }) {
     if (started) return;
     const onKey = () => begin();
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+
+    // Don't make the gate a wall: returning visitors boot instantly, and
+    // first-timers auto-boot shortly so nobody is stuck on "press any key".
+    // Audio still unlocks lazily on the first real gesture (see soundEffects).
+    const seen =
+      typeof localStorage !== "undefined" &&
+      localStorage.getItem("has-booted") === "1";
+    const autoStart = setTimeout(begin, seen ? 0 : 900);
+
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      clearTimeout(autoStart);
+    };
   }, [started]);
 
-  // Phase 1 — progress bar + BIOS lines
+  // BIOS — progress bar + lines, then hand off to the page
   useEffect(() => {
-    if (!started || phase !== 1) return;
+    if (!started) return;
 
     if (reduceMotion) {
       setBiosVisible(biosLines.length);
       setPct(100);
-      const t = setTimeout(() => setPhase(2), 150);
+      const t = setTimeout(finish, 250);
       return () => clearTimeout(t);
     }
 
     const total = 1500;
     const start = performance.now();
     let raf;
+    let endTimer;
     const tick = (now) => {
       const p = Math.min(100, Math.round(((now - start) / total) * 100));
       setPct(p);
@@ -76,45 +87,15 @@ export default function Loader({ onDone }) {
       if (p < 100) raf = requestAnimationFrame(tick);
       else {
         sfx.success(); // Sound on loader finish
-        setTimeout(() => setPhase(2), 350);
+        endTimer = setTimeout(finish, 500);
       }
     };
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [started, phase, reduceMotion]);
-
-  // Phase 2 — reveal ./init.sh boot lines one by one
-  useEffect(() => {
-    if (phase !== 2) return;
-
-    if (reduceMotion) {
-      setInitVisible(initLines.length);
-      setShowReady(true);
-      const t = setTimeout(() => onDone?.(), 250);
-      return () => clearTimeout(t);
-    }
-
-    const timers = [];
-    initLines.forEach((_, i) => {
-      timers.push(
-        setTimeout(() => {
-          setInitVisible(i + 1);
-          sfx.keystroke(700 + Math.random() * 100); // Random typewriter pitch
-        }, 250 + i * 180)
-      );
-    });
-    const readyAt = 250 + initLines.length * 180 + 150;
-    timers.push(setTimeout(() => setShowReady(true), readyAt));
-    timers.push(
-      setTimeout(() => {
-        if (!done.current) {
-          done.current = true;
-          onDone?.();
-        }
-      }, readyAt + 650)
-    );
-    return () => timers.forEach(clearTimeout);
-  }, [phase, reduceMotion, onDone]);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(endTimer);
+    };
+  }, [started, reduceMotion]);
 
   const filled = Math.round((pct / 100) * BAR_LEN);
   const bar = FILLED.repeat(filled) + EMPTY.repeat(BAR_LEN - filled);
@@ -145,7 +126,7 @@ export default function Loader({ onDone }) {
           <button
             type="button"
             onClick={begin}
-            className="block w-full text-left text-accent text-glow animate-pulse focus:outline-none"
+            className="block w-full text-left text-accent text-glow animate-pulse rounded"
             aria-label="Press any key or click to boot"
           >
             &gt; press any key to boot
@@ -153,8 +134,8 @@ export default function Loader({ onDone }) {
           </button>
         )}
 
-        {/* ── Phase 1: BIOS ─────────────────────────────────── */}
-        {started && phase === 1 && (
+        {/* ── BIOS ─────────────────────────────────────────────── */}
+        {started && (
           <>
             <div className="space-y-0.5 min-h-[7rem]">
               {biosLines.slice(0, biosVisible).map((line, i) => (
@@ -185,28 +166,6 @@ export default function Loader({ onDone }) {
               booting<span className="cursor ml-1 align-baseline" />
             </p>
           </>
-        )}
-
-        {/* ── Phase 2: ./init.sh boot ───────────────────────── */}
-        {started && phase === 2 && (
-          <div className="space-y-0.5 min-h-[10rem]">
-            <Prompt command="./init.sh --portfolio" />
-            {initLines.slice(0, initVisible).map((line, i) => (
-              <div key={i} className="text-term-dim">
-                <span className="text-accent">[ {line.tag} ]</span>{" "}
-                <span className="whitespace-pre-wrap">{line.text}</span>
-              </div>
-            ))}
-            {showReady ? (
-              <p className="text-accent text-glow pt-1">
-                ready.<span className="cursor ml-1 align-baseline" />
-              </p>
-            ) : (
-              initVisible >= initLines.length && (
-                <span className="cursor align-baseline" />
-              )
-            )}
-          </div>
         )}
       </div>
     </motion.div>

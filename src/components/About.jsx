@@ -31,12 +31,15 @@ export default function About() {
             <div className="grid md:grid-cols-[200px_1fr]">
               {/* ASCII avatar panel */}
               <div className="p-6 border-b md:border-b-0 md:border-r border-term-line flex flex-col items-center gap-3">
-                <img
-                  src="https://placehold.co/160x160/0c110c/4ade80?text=%3E_%0AM.F"
-                  alt="Mehreen Mallick Fiona"
-                  loading="lazy"
-                  className="w-32 h-32 rounded border border-term-line object-cover shadow-glow"
-                />
+                <div
+                  role="img"
+                  aria-label="Mehreen Mallick Fiona"
+                  className="w-32 h-32 rounded border border-term-line shadow-glow bg-term-bg flex flex-col items-center justify-center font-mono text-term-cyan select-none"
+                  style={{ textShadow: "0 0 8px rgba(86, 199, 214, 0.5)" }}
+                >
+                  <span className="text-2xl leading-none">&gt;_</span>
+                  <span className="text-3xl font-extrabold tracking-wide mt-1">M.F</span>
+                </div>
                 <div className="text-center text-xs font-mono">
                   <p className="text-accent text-glow">M. Fiona</p>
                   <p className="text-term-dim mt-1">software · ai · researcher</p>

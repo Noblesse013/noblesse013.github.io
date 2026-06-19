@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { Prompt, Cursor } from "./TermUI";
+import HeroWarp from "./HeroWarp";
 
 export default function Hero() {
   const go = (e, href) => {
@@ -12,7 +13,9 @@ export default function Hero() {
       id="hero"
       className="relative min-h-screen flex items-center pt-20 pb-16 overflow-hidden"
     >
-      <div className="max-w-5xl mx-auto px-6 w-full">
+      <HeroWarp />
+
+      <div className="relative z-10 max-w-5xl mx-auto px-6 w-full">
         {/* whoami */}
         <motion.div
           initial={{ opacity: 0 }}

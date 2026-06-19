@@ -12,9 +12,26 @@ class SoundEffects {
     try {
       const AudioContext = window.AudioContext || window.webkitAudioContext;
       this.audioContext = new AudioContext();
+      this.armAutoUnlock();
     } catch (e) {
       console.log("Web Audio API not supported");
     }
+  }
+
+  // Resume the context on the very first user gesture, then stop listening.
+  // Browsers keep AudioContext suspended until the user interacts with the
+  // page, so we unlock once and audio stays available for the whole session.
+  armAutoUnlock() {
+    if (typeof window === "undefined") return;
+    const unlock = () => {
+      this.resumeAudioContext();
+      ["pointerdown", "keydown", "touchstart"].forEach((evt) =>
+        window.removeEventListener(evt, unlock)
+      );
+    };
+    ["pointerdown", "keydown", "touchstart"].forEach((evt) =>
+      window.addEventListener(evt, unlock, { once: true, passive: true })
+    );
   }
 
   // Ensure audio context is running (needed for some browsers)

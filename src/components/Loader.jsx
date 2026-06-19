@@ -27,6 +27,7 @@ const EMPTY = "░";
 const BAR_LEN = 28;
 
 export default function Loader({ onDone }) {
+  const [started, setStarted] = useState(false);
   const [phase, setPhase] = useState(1);
   const [pct, setPct] = useState(0);
   const [biosVisible, setBiosVisible] = useState(0);
@@ -38,9 +39,24 @@ export default function Loader({ onDone }) {
     typeof window !== "undefined" &&
     window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
+  // Phase 0 — wait for a gesture, which both starts the boot AND unlocks
+  // audio (browsers keep AudioContext suspended until the user interacts).
+  const begin = () => {
+    if (started) return;
+    sfx.resumeAudioContext();
+    setStarted(true);
+  };
+
+  useEffect(() => {
+    if (started) return;
+    const onKey = () => begin();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [started]);
+
   // Phase 1 — progress bar + BIOS lines
   useEffect(() => {
-    if (phase !== 1) return;
+    if (!started || phase !== 1) return;
 
     if (reduceMotion) {
       setBiosVisible(biosLines.length);
@@ -65,7 +81,7 @@ export default function Loader({ onDone }) {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [phase, reduceMotion]);
+  }, [started, phase, reduceMotion]);
 
   // Phase 2 — reveal ./init.sh boot lines one by one
   useEffect(() => {
@@ -111,6 +127,7 @@ export default function Loader({ onDone }) {
       className="fixed inset-0 z-[300] bg-term-bg flex items-center justify-center px-6"
       role="status"
       aria-label="Loading portfolio"
+      onClick={begin}
     >
       <div className="w-full max-w-xl font-mono text-xs sm:text-sm">
         {/* Big phosphor mark */}
@@ -123,8 +140,21 @@ export default function Loader({ onDone }) {
 `}
         </pre>
 
+        {/* ── Phase 0: boot gate (also unlocks audio) ──────────── */}
+        {!started && (
+          <button
+            type="button"
+            onClick={begin}
+            className="block w-full text-left text-accent text-glow animate-pulse focus:outline-none"
+            aria-label="Press any key or click to boot"
+          >
+            &gt; press any key to boot
+            <span className="cursor ml-1 align-baseline" />
+          </button>
+        )}
+
         {/* ── Phase 1: BIOS ─────────────────────────────────── */}
-        {phase === 1 && (
+        {started && phase === 1 && (
           <>
             <div className="space-y-0.5 min-h-[7rem]">
               {biosLines.slice(0, biosVisible).map((line, i) => (
@@ -158,7 +188,7 @@ export default function Loader({ onDone }) {
         )}
 
         {/* ── Phase 2: ./init.sh boot ───────────────────────── */}
-        {phase === 2 && (
+        {started && phase === 2 && (
           <div className="space-y-0.5 min-h-[10rem]">
             <Prompt command="./init.sh --portfolio" />
             {initLines.slice(0, initVisible).map((line, i) => (

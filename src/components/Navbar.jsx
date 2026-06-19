@@ -30,6 +30,24 @@ export default function Navbar() {
     const root = document.documentElement;
     root.classList.toggle("phosphor-pink", pink);
     root.classList.toggle("phosphor-green", !pink);
+
+    // Recolor the favicon to match the active phosphor theme. SVG favicons
+    // ignore page CSS, so green uses the static file and pink swaps in a
+    // tinted data-URI generated from it.
+    const link = document.querySelector("link[rel='icon']");
+    if (!link) return;
+    if (!pink) {
+      link.href = "/favicon.svg";
+      return;
+    }
+    fetch("/favicon.svg")
+      .then((r) => r.text())
+      .then((svg) => {
+        link.href =
+          "data:image/svg+xml," +
+          encodeURIComponent(svg.replace(/#1b894e/g, "#f472b6"));
+      })
+      .catch(() => {});
   }, [pink]);
 
   useEffect(() => {

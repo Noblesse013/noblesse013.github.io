@@ -132,6 +132,85 @@ body {
   50.01%, 100% { opacity: 0; }
 }
 
+/* ── Custom phosphor cursor ──────────────────────────────────────── */
+/* Hide the native cursor only once the JS cursor is active (fine pointer). */
+.custom-cursor-on,
+.custom-cursor-on a,
+.custom-cursor-on button,
+.custom-cursor-on [role="button"],
+.custom-cursor-on input,
+.custom-cursor-on textarea,
+.custom-cursor-on select,
+.custom-cursor-on label {
+  cursor: none;
+}
+
+.cursor-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+}
+
+.cursor-butterfly {
+  position: fixed;
+  top: 0;
+  left: 0;
+  /* the wrapper is translated by JS; center the art on the pointer */
+  margin-left: -17px;
+  margin-top: -17px;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 0 4px var(--glow)) drop-shadow(0 0 9px var(--glow-soft));
+  transition: opacity 0.2s ease;
+}
+.cursor-butterfly svg {
+  display: block;
+  /* gentle floating bob, independent of the follow motion */
+  animation: bfly-float 2.6s ease-in-out infinite;
+  transition: scale 0.18s ease;
+}
+.cursor-butterfly.is-hover svg {
+  scale: 1.25;
+}
+
+/* Wing shapes — bold outline, no fill */
+.wing path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.cursor-butterfly.is-hover .wing path {
+  stroke: var(--accent-strong);
+  fill: var(--glow-soft);
+}
+
+/* Flap — scale wings toward the body (origin at the center seam x=32) */
+.wing {
+  transform-box: view-box;
+  transform-origin: 32px 33px;
+  animation: bfly-flap 0.28s ease-in-out infinite alternate;
+}
+.wing-right {
+  /* tiny offset so the two wings don't beat in perfect lockstep */
+  animation-delay: -0.02s;
+}
+
+@keyframes bfly-flap {
+  from { transform: scaleX(1); }
+  to   { transform: scaleX(0.28); }
+}
+@keyframes bfly-float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wing { animation: none; }
+  .cursor-butterfly svg { animation: none; }
+}
+
 /* ── CRT scanlines + flicker overlay ─────────────────────────────── */
 .crt-overlay {
   position: fixed;

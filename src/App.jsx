@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { AnimatePresence } from "framer-motion";
 import { sfx } from "./utils/soundEffects";
+import CustomCursor from "./components/CustomCursor";
 import Loader from "./components/Loader";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
@@ -36,6 +37,8 @@ export default function App() {
 
   return (
     <>
+      <CustomCursor />
+
       <AnimatePresence>
         {loading && <Loader key="loader" onDone={() => setLoading(false)} />}
       </AnimatePresence>

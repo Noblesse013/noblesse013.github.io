@@ -5,7 +5,7 @@ import { Github, Linkedin, Twitter } from "./BrandIcons";
 import { CommandHeader, Cursor } from "./TermUI";
 
 const socials = [
-  { label: "email", href: "mailto:mehreen@example.com", icon: Mail, cmd: "mail mehreen@example.com" },
+  { label: "email", href: "mailto:mhfiona1309@gmail.com", icon: Mail, cmd: "mail mhfiona1309@gmail.com" },
   { label: "github", href: "https://github.com/Noblesse013", icon: Github, cmd: "open github.com/Noblesse013" },
   { label: "linkedin", href: "https://www.linkedin.com/in/mehreen-mallick-fiona/", icon: Linkedin, cmd: "open in/mehreen-mallick-fiona" },
   { label: "twitter", href: "https://x.com/fionabiie03", icon: Twitter, cmd: "open x.com/fionabiie03" },

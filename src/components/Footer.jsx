@@ -14,7 +14,7 @@ const socials = [
   { label: "GitHub", href: "https://github.com/Noblesse013", icon: Github },
   { label: "LinkedIn", href: "https://www.linkedin.com/in/mehreen-mallick-fiona/", icon: Linkedin },
   { label: "Twitter / X", href: "https://x.com/fionabiie03", icon: Twitter },
-  { label: "Email", href: "mailto:mehreen@example.com", icon: Mail },
+  { label: "Email", href: "mailto:mhfiona1309@gmail.com", icon: Mail },
 ];
 
 const go = (e, href) => {

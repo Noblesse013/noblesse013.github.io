@@ -12,7 +12,7 @@ const paragraphs = [
 const links = [
   { label: "github", href: "https://github.com/Noblesse013", icon: Github, val: "github.com/Noblesse013" },
   { label: "linkedin", href: "https://www.linkedin.com/in/mehreen-mallick-fiona/", icon: Linkedin, val: "in/mehreen-mallick-fiona" },
-  { label: "email", href: "mailto:mehreen@example.com", icon: ExternalLink, val: "mehreen@example.com" },
+  { label: "email", href: "mailto:mhfiona1309@gmail.com", icon: ExternalLink, val: "mhfiona1309@gmail.com" },
 ];
 
 export default function About() {

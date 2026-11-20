@@ -1,16 +1,69 @@
-# React + Vite
+# Mehreen Mallick Fiona — Portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A terminal-inspired portfolio for Mehreen Mallick Fiona, a software engineer, AI
+builder, and researcher. The site presents professional experience, skills,
+projects, achievements, research, learning highlights, testimonials, writing,
+videos, and contact information through a dark CRT-style interface.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Terminal-style boot screen and navigation
+- Responsive React layout with Framer Motion animations
+- CRT overlay, custom cursor, hover states, and optional sound effects
+- Sections for about, skills, experience, achievements, projects, research,
+  learning, testimonials, blog posts, videos, and contact
+- Downloadable CV at [`/resume.pdf`](./public/resume.pdf)
 
-## React Compiler
+## Tech stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- React
+- Vite
+- Tailwind CSS
+- Framer Motion
+- Lucide React
 
-## Expanding the ESLint configuration
+## Getting started
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Install dependencies:
+
+```bash
+npm install
+```
+
+Start the development server:
+
+```bash
+npm run dev
+```
+
+Create a production build:
+
+```bash
+npm run build
+```
+
+Run ESLint:
+
+```bash
+npm run lint
+```
+
+## Project structure
+
+```text
+public/                  Static files, including resume.pdf
+src/
+  components/            Portfolio sections and terminal UI components
+  data/                  Content for projects, skills, experience, and more
+  assets/                Images and other imported assets
+  utils/                 Shared utilities such as sound effects
+  App.jsx                Page composition and loading state
+  App.css                Application styling
+  index.css              Global styling and theme tokens
+```
+
+## Updating the CV
+
+Replace `public/resume.pdf` with the latest CV using the same filename. The
+hero and experience sections already link to `/resume.pdf`, so no component
+changes are needed.

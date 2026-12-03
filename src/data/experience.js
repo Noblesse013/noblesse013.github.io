@@ -2,15 +2,27 @@ export const experience = [
   {
     id: 1,
     company: "NorthAxis",
-    role: "AI Engineer",
-    employment: "Internship",
-    duration: "May 2026 – Present · 2 mos",
+    role: "Machine Learning Engineer",
+    employment: "Promoted from Machine Learning Intern",
+    duration: "May 2026 – Present",
     location: "Dhaka, Bangladesh · Remote",
     type: "ai",
     bullets: [
-      "Build and ship AI features end-to-end — from prototyping models to integrating them into production services.",
-      "Work across the stack to turn research ideas into reliable, measurable product capabilities.",
-      "Collaborate remotely with a distributed team using modern MLOps and code-review workflows.",
+      "Work on machine learning workflows involving data preprocessing, exploratory data analysis, feature engineering, and model evaluation.",
+      "Contribute to integrating machine learning components with backend systems and application workflows.",
+    ],
+  },
+  {
+    id: 4,
+    company: "VLVision Lab – Institute for Vision Computing",
+    role: "Undergraduate Researcher",
+    employment: "Research",
+    duration: "Jun 2025 – Present",
+    location: "Remote",
+    type: "research",
+    bullets: [
+      "Research trustworthy autism spectrum disorder (ASD) classification using resting-state functional connectome data.",
+      "Explore model calibration, interpretability, and cross-site generalization to improve the reliability of machine learning predictions.",
     ],
   },
   {
